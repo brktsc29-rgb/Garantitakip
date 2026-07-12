@@ -9,6 +9,7 @@ import { enforceRateLimit, getClientIdentifier } from "@/lib/api/rate-limit";
 import { createSignedViewUrl } from "@/server/services/storage-service";
 import { getOcrProvider } from "@/server/services/ocr/factory";
 import { buildDocumentFieldUpdate, buildOcrExtractionRows } from "@/server/services/ocr/field-extraction";
+import { optimizeAndStoreDocumentImage } from "@/server/services/document-optimization-service";
 
 /**
  * OCR işlemini tetikler. MVP'de senkron çalışır (mock sağlayıcı anında
@@ -24,7 +25,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
     const { data: document } = await supabase
       .from("documents")
-      .select("id, storage_path, mime_type, page_count, ocr_attempt_count, ocr_status")
+      .select("id, storage_path, mime_type, page_count, ocr_attempt_count, ocr_status, optimized_storage_path")
       .eq("id", documentId)
       .single();
 
@@ -42,12 +43,33 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       .update({ ocr_status: "processing", ocr_attempt_count: document.ocr_attempt_count + 1 })
       .eq("id", documentId);
 
-    const fileUrl = await createSignedViewUrl(supabase, document.storage_path);
-    if (!fileUrl) {
-      throw new ApiError("INTERNAL_ERROR", "Belge dosyasına erişilemedi.");
-    }
-
     try {
+      let optimizedStoragePath = document.optimized_storage_path;
+      if (!optimizedStoragePath) {
+        const optimization = await optimizeAndStoreDocumentImage({
+          supabase,
+          userId,
+          documentId,
+          originalStoragePath: document.storage_path,
+          mimeType: document.mime_type,
+        });
+        optimizedStoragePath = optimization.optimizedStoragePath;
+        await supabase
+          .from("documents")
+          .update({
+            optimized_storage_path: optimization.optimizedStoragePath,
+            thumbnail_storage_path: optimization.thumbnailStoragePath,
+            width: optimization.width,
+            height: optimization.height,
+          })
+          .eq("id", documentId);
+      }
+
+      const fileUrl = await createSignedViewUrl(supabase, optimizedStoragePath ?? document.storage_path);
+      if (!fileUrl) {
+        throw new ApiError("INTERNAL_ERROR", "Belge dosyasına erişilemedi.");
+      }
+
       const provider = getOcrProvider();
       const result = await provider.analyzeDocument({
         documentId,

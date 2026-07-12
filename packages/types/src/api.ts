@@ -93,8 +93,11 @@ export interface UploadSessionResponse {
   documentId: string;
   storageBucket: string;
   storagePath: string;
-  /** İstemcinin doğrudan Storage'a yükleyebileceği imzalı yükleme URL'i. */
-  uploadUrl: string;
+  /**
+   * İstemcinin `supabase.storage.from(bucket).uploadToSignedUrl(storagePath,
+   * uploadToken, file)` ile kullanacağı imzalı yükleme token'ı.
+   */
+  uploadToken: string;
   /** true ise aynı hash'e sahip belge zaten var, tekrar yüklemeye gerek yok. */
   isDuplicate: boolean;
 }

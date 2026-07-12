@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
         documentId: existing.id,
         storageBucket: "warranty-documents",
         storagePath: existing.storage_path,
-        uploadUrl: "",
+        uploadToken: "",
         isDuplicate: true,
       };
       return apiOk(response);
@@ -85,7 +85,7 @@ export async function POST(request: NextRequest) {
       documentId: document.id,
       storageBucket: "warranty-documents",
       storagePath,
-      uploadUrl: signed.signedUrl,
+      uploadToken: signed.token,
       isDuplicate: false,
     };
     return apiOk(response);
