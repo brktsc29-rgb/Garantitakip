@@ -2,14 +2,13 @@ import type { NextRequest } from "next/server";
 import { updateProductSchema } from "@garantitakip/validation";
 import { uuidSchema } from "@garantitakip/validation";
 import { calculateWarrantyDates } from "@garantitakip/domain";
-import type { ProductDetailResponse } from "@garantitakip/types";
 import { resolveApiAuthContext } from "@/lib/api/auth-context";
 import { apiError, apiOk } from "@/lib/api/response";
 import { ApiError } from "@/lib/api/errors";
 import { mapProductRow } from "@/lib/mappers";
-import { createSignedViewUrls } from "@/server/services/storage-service";
 import { regenerateRemindersForProduct, cancelPendingRemindersForProduct } from "@/server/services/reminder-service";
 import { writeAuditLog } from "@/server/services/audit-service";
+import { getProductDetail } from "@/server/services/product-service";
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -17,61 +16,12 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     uuidSchema.parse(id);
     const { supabase } = await resolveApiAuthContext(request);
 
-    const { data: product, error } = await supabase
-      .from("products")
-      .select("*")
-      .eq("id", id)
-      .is("deleted_at", null)
-      .single();
-
-    if (error || !product) {
+    const detail = await getProductDetail(supabase, id);
+    if (!detail) {
       throw new ApiError("PRODUCT_NOT_FOUND");
     }
 
-    const { data: links } = await supabase
-      .from("product_documents")
-      .select(
-        "id, relationship_type, created_at, documents(id, document_type, thumbnail_storage_path, optimized_storage_path, original_filename)",
-      )
-      .eq("product_id", id)
-      .order("created_at", { ascending: true });
-
-    type LinkedDoc = {
-      id: string;
-      document_type: string;
-      thumbnail_storage_path: string | null;
-      optimized_storage_path: string | null;
-      original_filename: string;
-    };
-
-    const allPaths = (links ?? []).flatMap((l) => {
-      const doc = l.documents as unknown as LinkedDoc | null;
-      return [doc?.thumbnail_storage_path, doc?.optimized_storage_path].filter((p): p is string => !!p);
-    });
-    const signedUrlByPath = await createSignedViewUrls(supabase, allPaths);
-
-    const documents = (links ?? []).map((l) => {
-      const doc = l.documents as unknown as LinkedDoc | null;
-      return {
-        id: doc?.id ?? l.id,
-        documentType: doc?.document_type ?? "other",
-        relationshipType: l.relationship_type,
-        thumbnailUrl: doc?.thumbnail_storage_path ? signedUrlByPath.get(doc.thumbnail_storage_path) ?? null : null,
-        viewUrl: doc?.optimized_storage_path ? signedUrlByPath.get(doc.optimized_storage_path) ?? null : null,
-        originalFilename: doc?.original_filename ?? "",
-        createdAt: l.created_at,
-      };
-    });
-
-    const response: ProductDetailResponse = {
-      ...mapProductRow(product, {
-        thumbnailUrl: documents[0]?.thumbnailUrl ?? null,
-        documentCount: documents.length,
-      }),
-      documents,
-    };
-
-    return apiOk(response);
+    return apiOk(detail);
   } catch (error) {
     return apiError(error);
   }
