@@ -274,7 +274,7 @@ export interface Database {
     Views: Record<string, never>;
     Functions: {
       get_dashboard_summary: {
-        Args: { p_user_id: string };
+        Args: Record<string, never>;
         Returns: Json;
       };
       get_admin_stats: {
