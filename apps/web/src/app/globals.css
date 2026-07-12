@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 210 40% 98%;
+  --foreground: 222 47% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 11%;
+  --border: 214 32% 87%;
+  --primary: 217 91% 30%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 210 40% 94%;
+  --secondary-foreground: 222 47% 11%;
+  --muted: 210 40% 94%;
+  --muted-foreground: 215 16% 40%;
+  --success: 142 71% 30%;
+  --success-foreground: 0 0% 100%;
+  --warning: 32 95% 38%;
+  --warning-foreground: 0 0% 100%;
+  --danger: 0 72% 42%;
+  --danger-foreground: 0 0% 100%;
+}
+
+.dark {
+  --background: 222 47% 8%;
+  --foreground: 210 40% 96%;
+  --card: 222 40% 12%;
+  --card-foreground: 210 40% 96%;
+  --border: 217 25% 22%;
+  --primary: 213 90% 62%;
+  --primary-foreground: 222 47% 8%;
+  --secondary: 217 25% 18%;
+  --secondary-foreground: 210 40% 96%;
+  --muted: 217 25% 18%;
+  --muted-foreground: 215 16% 65%;
+  --success: 142 60% 45%;
+  --success-foreground: 222 47% 8%;
+  --warning: 35 90% 55%;
+  --warning-foreground: 222 47% 8%;
+  --danger: 0 70% 60%;
+  --danger-foreground: 222 47% 8%;
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
+/* Klavye ile gezinen kullanıcılar için görünür odak halkası */
+:focus-visible {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 2px;
+}

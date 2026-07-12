@@ -1,3 +1,5 @@
+import type { ProductWithComputed } from "./entities";
+
 /**
  * Web ve mobil istemcilerin ortak kullandığı standart API zarfı.
  * Hiçbir uç HTML döndürmez; tüm yanıtlar bu tiptedir.
@@ -95,6 +97,20 @@ export interface UploadSessionResponse {
   uploadUrl: string;
   /** true ise aynı hash'e sahip belge zaten var, tekrar yüklemeye gerek yok. */
   isDuplicate: boolean;
+}
+
+export interface ProductDocumentSummary {
+  id: string;
+  documentType: string;
+  relationshipType: string;
+  thumbnailUrl: string | null;
+  viewUrl: string | null;
+  originalFilename: string;
+  createdAt: string;
+}
+
+export interface ProductDetailResponse extends ProductWithComputed {
+  documents: ProductDocumentSummary[];
 }
 
 export interface DocumentStatusResponse {

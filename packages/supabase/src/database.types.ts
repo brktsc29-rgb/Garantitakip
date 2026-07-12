@@ -24,6 +24,7 @@ export interface Database {
         };
         Insert: Partial<Database["public"]["Tables"]["profiles"]["Row"]> & { id: string };
         Update: Partial<Database["public"]["Tables"]["profiles"]["Row"]>;
+        Relationships: [];
       };
       categories: {
         Row: {
@@ -36,6 +37,7 @@ export interface Database {
         };
         Insert: Partial<Database["public"]["Tables"]["categories"]["Row"]> & { name: string; slug: string };
         Update: Partial<Database["public"]["Tables"]["categories"]["Row"]>;
+        Relationships: [];
       };
       documents: {
         Row: {
@@ -64,6 +66,7 @@ export interface Database {
           ocr_status: string;
           ocr_attempt_count: number;
           ocr_error: string | null;
+          line_items: Json;
           created_at: string;
           updated_at: string;
         };
@@ -78,6 +81,7 @@ export interface Database {
           file_hash: string;
         };
         Update: Partial<Database["public"]["Tables"]["documents"]["Row"]>;
+        Relationships: [];
       };
       document_pages: {
         Row: {
@@ -95,6 +99,7 @@ export interface Database {
           storage_path: string;
         };
         Update: Partial<Database["public"]["Tables"]["document_pages"]["Row"]>;
+        Relationships: [];
       };
       products: {
         Row: {
@@ -128,6 +133,7 @@ export interface Database {
           product_name: string;
         };
         Update: Partial<Database["public"]["Tables"]["products"]["Row"]>;
+        Relationships: [];
       };
       product_documents: {
         Row: {
@@ -142,6 +148,7 @@ export interface Database {
           document_id: string;
         };
         Update: Partial<Database["public"]["Tables"]["product_documents"]["Row"]>;
+        Relationships: [];
       };
       ocr_extractions: {
         Row: {
@@ -160,6 +167,7 @@ export interface Database {
           field_name: string;
         };
         Update: Partial<Database["public"]["Tables"]["ocr_extractions"]["Row"]>;
+        Relationships: [];
       };
       reminders: {
         Row: {
@@ -186,6 +194,7 @@ export interface Database {
           idempotency_key: string;
         };
         Update: Partial<Database["public"]["Tables"]["reminders"]["Row"]>;
+        Relationships: [];
       };
       notification_preferences: {
         Row: {
@@ -205,6 +214,7 @@ export interface Database {
           user_id: string;
         };
         Update: Partial<Database["public"]["Tables"]["notification_preferences"]["Row"]>;
+        Relationships: [];
       };
       device_tokens: {
         Row: {
@@ -228,6 +238,7 @@ export interface Database {
           push_token: string;
         };
         Update: Partial<Database["public"]["Tables"]["device_tokens"]["Row"]>;
+        Relationships: [];
       };
       service_records: {
         Row: {
@@ -251,6 +262,7 @@ export interface Database {
           service_date: string;
         };
         Update: Partial<Database["public"]["Tables"]["service_records"]["Row"]>;
+        Relationships: [];
       };
       audit_logs: {
         Row: {
@@ -269,6 +281,7 @@ export interface Database {
           entity_type: string;
         };
         Update: Partial<Database["public"]["Tables"]["audit_logs"]["Row"]>;
+        Relationships: [];
       };
     };
     Views: Record<string, never>;
