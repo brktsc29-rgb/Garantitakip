@@ -1,0 +1,16 @@
+{
+  "name": "garantitakip",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "dev": "pnpm --filter @garantitakip/web dev",
+    "build": "pnpm -r --filter=./packages/* build && pnpm --filter @garantitakip/web build",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3"
+  }
+}
